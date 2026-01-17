@@ -1,0 +1,340 @@
+ <!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOGOHOUSE OS</title>
+
+<style>
+/* ===== 全体スタイル ===== */
+body {
+    margin: 0;
+    background: #0a0a0f;
+    color: white;
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    overflow: hidden;
+}
+
+/* ===== タスクバー ===== */
+#taskbar {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px;
+    height: 80px;
+    background: #ff3333;
+    border-radius: 50%;
+    box-shadow: 0 0 30px rgba(255,50,50,0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+/* ===== スタートメニュー ===== */
+#startMenu {
+    position: fixed;
+    bottom: 120px;
+    left: 50%;
+    transform: translateX(-50%) translateY(30px);
+    width: 90%;
+    max-width: 500px;
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: 0.4s ease;
+}
+
+/* スタートメニュー表示 */
+#startMenu.show {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(-50%) translateY(0);
+}
+
+/* ===== Windows風 黄色ロゴ ===== */
+#startLogo {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(90deg, #ffe066, #ffd43b);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 6px;
+    border-radius: 8px;
+    margin: 0 auto 15px auto;
+}
+
+/* ===== アプリアイコン一覧 ===== */
+.appIcon {
+    background: rgba(255,255,255,0.15);
+    padding: 15px;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    cursor: grab;
+    transition: 0.2s;
+}
+.appIcon:active {
+    cursor: grabbing;
+    transform: scale(0.95);
+}
+
+/* ===== ウィンドウ ===== */
+.window {
+    position: absolute;
+    top: 100px;
+    left: 50px;
+    width: 80%;
+    max-width: 500px;
+    background: rgba(20,20,30,0.9);
+    border: 1px solid #444;
+    border-radius: 12px;
+    padding: 20px;
+    display: none;
+}
+
+/* ウィンドウタイトル */
+.windowTitle {
+    font-size: 20px;
+    margin-bottom: 15px;
+}
+
+/* 設定アプリの Apple風リスト */
+.settingsList, .infoList {
+    background: rgba(255,255,255,0.05);
+    border-radius: 12px;
+    padding: 10px;
+}
+.settingsItem, .infoItem {
+    padding: 12px 8px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.settingsItem:last-child, .infoItem:last-child {
+    border-bottom: none;
+}
+  /* ===== ウィンドウ 閉じるボタン ===== */
+.closeBtn {
+    background: #ff5555;
+    padding: 6px 10px;
+    border-radius: 6px;
+    float: right;
+    cursor: pointer;
+}
+
+/* ===== 情報アプリの Apple設定風 見た目 ===== */
+.infoSectionTitle {
+    color: #bbb;
+    font-size: 14px;
+    margin: 15px 0 5px 5px;
+}
+
+.infoValue {
+    float: right;
+    color: #ddd;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- ===== タスクバー（🔴） ===== -->
+<div id="taskbar"></div>
+
+<!-- ===== スタートメニュー ===== -->
+<div id="startMenu">
+    <div id="startLogo"></div>
+
+    <div class="appIcon" onclick="openWindow('settings')">⚙ 設定</div>
+    <div class="appIcon" onclick="openWindow('info')">ℹ 情報</div>
+    <div class="appIcon" onclick="openWindow('alert')">🔔 アラート</div>
+    <div class="appIcon" onclick="openWindow('bluescreen')">🟦 BlueScreen</div>
+</div>
+
+<!-- ============================= -->
+<!-- ======== アプリの窓 ========= -->
+<!-- ============================= -->
+
+<!-- ▼ 設定 APP（Apple設定アプリ風） -->
+<div class="window" id="settingsWindow">
+    <div class="windowTitle">
+        設定
+        <span class="closeBtn" onclick="closeWindow('settings')">閉じる</span>
+    </div>
+
+    <div class="settingsList">
+        <div class="settingsItem">テーマ : <span class="infoValue">未来</span></div>
+        <div class="settingsItem">アニメーション : <span class="infoValue">ON</span></div>
+        <div class="settingsItem">バージョン : <span class="infoValue">1.1.1</span></div>
+    </div>
+</div>
+
+<!-- ▼ 情報 APP（Apple設定アプリ風） -->
+<div class="window" id="infoWindow">
+    <div class="windowTitle">
+        情報
+        <span class="closeBtn" onclick="closeWindow('info')">閉じる</span>
+    </div>
+
+    <div class="infoSectionTitle">バージョン</div>
+    <div class="infoList">
+        <div class="infoItem">
+            SOGOHOUSE OS
+            <span class="infoValue">v1.1.1</span>
+        </div>
+    </div>
+
+    <div class="infoSectionTitle">制作企業</div>
+    <div class="infoList">
+        <div class="infoItem">
+            （株）SOGOHOUSE
+        </div>
+    </div>
+
+    <div class="infoSectionTitle">安全のために</div>
+    <div class="infoList">
+        <div class="infoItem">
+            長時間使用はお控えください
+        </div>
+    </div>
+</div>
+
+<!-- ▼ アラート APP -->
+<div class="window" id="alertWindow">
+    <div class="windowTitle">
+        アラート
+        <span class="closeBtn" onclick="closeWindow('alert')">閉じる</span>
+    </div>
+
+    <p>⚠ 警告です。</p>
+</div>
+
+<!-- ▼ BlueScreen APP -->
+<div class="window" id="bluescreenWindow" style="background:#0033cc; color:white;">
+    <div class="windowTitle">
+        Blue Screen
+        <span class="closeBtn" onclick="closeWindow('bluescreen')">閉じる</span>
+    </div>
+
+    <p>:(  
+    重大なエラーが発生しました。</p>
+</div>
+<script>
+
+/* ===== スタートメニュー開閉 ===== */
+const taskbar = document.getElementById("taskbar");
+const startMenu = document.getElementById("startMenu");
+
+taskbar.addEventListener("click", () => {
+    startMenu.classList.toggle("show");
+});
+
+
+/* ===== アプリのウィンドウ開閉 ===== */
+
+function openWindow(app) {
+    document.getElementById("taskbar").click(); // スタート閉じる
+
+    let id = app + "Window";
+    let win = document.getElementById(id);
+    if (win) {
+        win.style.display = "block";
+        win.style.zIndex = Date.now(); // 重ね順一番上
+    }
+}
+
+function closeWindow(app) {
+    let id = app + "Window";
+    let win = document.getElementById(id);
+    if (win) win.style.display = "none";
+}
+  /* ================================== */
+/* ===== ウィンドウをドラッグ移動 ===== */
+/* ================================== */
+
+let dragTarget = null;
+let offsetX = 0;
+let offsetY = 0;
+
+document.querySelectorAll(".window").forEach(win => {
+    // つかんだとき
+    win.addEventListener("mousedown", (e) => {
+        dragTarget = win;
+        offsetX = e.clientX - win.offsetLeft;
+        offsetY = e.clientY - win.offsetTop;
+        win.style.zIndex = Date.now(); // 最前面
+    });
+});
+
+// 放したら終了
+document.addEventListener("mouseup", () => {
+    dragTarget = null;
+});
+
+// 動かす
+document.addEventListener("mousemove", (e) => {
+    if (dragTarget) {
+        dragTarget.style.left = (e.clientX - offsetX) + "px";
+        dragTarget.style.top = (e.clientY - offsetY) + "px";
+    }
+});
+  /* ======================================= */
+/* ===== スタートメニューのアプリ移動 ===== */
+/* ======================================= */
+
+let startApps = Array.from(document.querySelectorAll("#startMenu .appIcon"));
+let draggingApp = null;
+let placeholder = document.createElement("div");
+placeholder.className = "appIcon";
+placeholder.style.opacity = "0.2";
+placeholder.style.border = "1px dashed #fff";
+
+startApps.forEach(app => {
+    app.setAttribute("draggable", true);
+
+    app.addEventListener("dragstart", (e) => {
+        draggingApp = app;
+        e.dataTransfer.effectAllowed = "move";
+        app.style.opacity = "0.4";
+    });
+
+    app.addEventListener("dragend", () => {
+        draggingApp.style.opacity = "1";
+        placeholder.remove();
+        draggingApp = null;
+    });
+
+    app.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        let parent = app.parentNode;
+
+        if (!placeholder.parentNode) {
+            parent.insertBefore(placeholder, app);
+        }
+
+        // マウスの位置で前後を判断
+        let rect = app.getBoundingClientRect();
+        let middle = rect.top + rect.height / 2;
+
+        if (e.clientY > middle) {
+            parent.insertBefore(placeholder, app.nextSibling);
+        } else {
+            parent.insertBefore(placeholder, app);
+        }
+    });
+
+    app.addEventListener("drop", (e) => {
+        e.preventDefault();
+        if (placeholder.parentNode) {
+            placeholder.parentNode.insertBefore(draggingApp, placeholder);
+        }
+    });
+});
+  </script>
+
+</body>
+</html>
